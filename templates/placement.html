@@ -1,0 +1,691 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Placement Manager | Hyper AI</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+
+    <style>
+        /* =====================================
+   ELIGIBILITY RESULTS - CARD REDESIGN
+===================================== */
+
+        #eligibilityResults {
+            display: flex;
+            flex-direction: column;
+            gap: 16px;
+            margin-top: 18px;
+        }
+
+        .eligibility-card {
+            width: 100%;
+            padding: 22px;
+            background: #111813;
+            border: 1px solid #293B2E;
+            border-radius: 14px;
+            transition: border-color 0.2s ease, box-shadow 0.2s ease;
+        }
+
+        .eligibility-card:hover {
+            border-color: #90EE90;
+            box-shadow: 0 8px 24px rgba(0, 0, 0, 0.2);
+        }
+
+        .eligibility-card .placement-item-top {
+            align-items: center;
+            margin-bottom: 16px;
+        }
+
+        .eligibility-card h3 {
+            color: #E8F4EB;
+            font-size: 17px;
+            font-weight: 700;
+        }
+
+        .eligibility-card p {
+            color: #A6B8AA;
+            font-size: 13px;
+            line-height: 1.7;
+            margin-top: 9px;
+        }
+
+        .eligibility-card p strong {
+            color: #D5E8DA;
+        }
+
+        .eligibility-status {
+            flex-shrink: 0;
+            padding: 7px 12px;
+            border-radius: 7px;
+            font-size: 12px;
+            font-weight: 700;
+            border: 1px solid #35583A;
+        }
+
+        .eligibility-status.eligible {
+            background: #19301E;
+            color: #90EE90;
+        }
+
+        .eligibility-status.not-eligible {
+            background: #17251B;
+            color: #A6B8AA;
+            border-color: #405044;
+        }
+
+        .eligibility-status.needs-info {
+            background: #17251B;
+            color: #C5D9C8;
+        }
+
+        .eligibility-card>div:not(.placement-item-top) {
+            margin-top: 18px;
+        }
+
+        .eligibility-card>div>strong {
+            display: block;
+            color: #90EE90;
+            font-size: 13px;
+            margin-bottom: 10px;
+        }
+
+        .eligibility-check {
+            padding: 11px 13px;
+            margin-top: 8px;
+            background: #0C120E;
+            border: 1px solid #293B2E;
+            border-radius: 9px;
+            color: #D5E8DA;
+            font-size: 13px;
+            line-height: 1.6;
+        }
+
+        .eligibility-check strong {
+            color: #90EE90;
+            margin-right: 7px;
+        }
+
+        .eligibility-check small {
+            display: inline-block;
+            margin-top: 5px;
+            margin-left: 23px;
+            color: #A6B8AA;
+            font-size: 11px;
+        }
+
+        .eligibility-reasons {
+            padding: 13px 15px;
+            margin-top: 16px;
+            background: #0C120E;
+            border: 1px solid #35583A;
+            border-radius: 9px;
+            color: #90EE90;
+        }
+
+        .eligibility-reasons strong {
+            font-size: 13px;
+        }
+
+        .eligibility-reasons ul {
+            margin: 8px 0 0 18px;
+            padding: 0;
+        }
+
+        .eligibility-reasons li {
+            font-size: 12px;
+            line-height: 1.7;
+            color: #A6B8AA;
+        }
+
+        @media (max-width: 600px) {
+            .eligibility-card {
+                padding: 15px;
+            }
+
+            .eligibility-card .placement-item-top {
+                align-items: flex-start;
+                gap: 10px;
+            }
+
+            .eligibility-status {
+                font-size: 10px;
+                padding: 6px 8px;
+            }
+        }
+    </style>
+
+</head>
+
+<body class="placement-page">
+    <main class="placement-shell">
+        <header class="placement-header">
+            <div>
+                <h1>PLACIFY</h1>
+                <h4>Placement Manager</h4>
+                <p>Keep track of companies, applications and upcoming interviews.</p>
+            </div>
+            <a class="placement-back" href="/">← Back to Hyper AI</a>
+        </header>
+
+        <section class="placement-stats" aria-label="Placement overview">
+            <div class="placement-stat"><span>Total opportunities</span><strong id="totalCount">0</strong></div>
+            <div class="placement-stat"><span>Applications submitted</span><strong id="appliedCount">0</strong></div>
+            <div class="placement-stat"><span>Interviews scheduled</span><strong id="interviewCount">0</strong></div>
+            <div class="placement-stat"><span>Offers received</span><strong id="selectedCount">0</strong></div>
+        </section>
+
+        <div class="placement-grid">
+            <section class="placement-panel" style="margin-bottom:22px">
+                <div class="placement-item-top">
+                    <div>
+                        <h2>My Academic Profile</h2>
+                        <p>Save your academic details to let Hyper AI check your placement eligibility.</p>
+                    </div>
+                    <span class="placement-tag">Eligibility Checker</span>
+                </div>
+
+                <form id="studentProfileForm" class="placement-form">
+
+                    <div class="placement-field">
+                        <label for="profileDegree">Degree *</label>
+                        <input id="profileDegree" value="B.Tech" required>
+                    </div>
+
+                    <div class="placement-field">
+                        <label for="profileBranch">Branch *</label>
+                        <input id="profileBranch" value="Information Technology" required>
+                    </div>
+
+                    <div class="placement-field">
+                        <label for="profileYear">Graduation year *</label>
+                        <input id="profileYear" type="number" min="2000" max="2100" value="2028" required>
+                    </div>
+
+                    <div class="placement-field">
+                        <label for="profileCgpa">Current CGPA *</label>
+                        <input id="profileCgpa" type="number" min="0" max="10" step="0.01" placeholder="e.g. 7.98"
+                            required>
+                    </div>
+
+                    <div class="placement-field">
+                        <label for="profileBacklogs">Active backlogs *</label>
+                        <input id="profileBacklogs" type="number" min="0" step="1"
+                            placeholder="Enter number of active backlogs" required>
+                    </div>
+
+                    <div class="placement-field full">
+                        <label for="profileSkills">Technical skills</label>
+                        <textarea id="profileSkills" placeholder="Java, Python, SQL, HTML, CSS, React..."></textarea>
+                    </div>
+
+                    <div class="placement-field full">
+                        <button class="placement-primary" type="submit">
+                            Save Academic Profile
+                        </button>
+                        <p class="placement-message" id="profileMessage" role="status"></p>
+                    </div>
+
+                </form>
+            </section>
+
+
+            <div>
+                <section class="placement-panel">
+                    <h2>Upcoming interviews</h2>
+                    <form id="interviewForm" class="placement-form">
+                        <div class="placement-field full"><label for="interviewCompany">Company opportunity
+                                *</label><select id="interviewCompany" required>
+                                <option value="">Select a company</option>
+                            </select></div>
+                        <div class="placement-field"><label for="interviewDate">Date and time *</label><input
+                                id="interviewDate" type="datetime-local" required></div>
+                        <div class="placement-field"><label for="interviewRound">Interview round</label><input
+                                id="interviewRound" placeholder="Technical / HR"></div>
+                        <div class="placement-field full"><label for="preparationNotes">Preparation
+                                notes</label><textarea id="preparationNotes" placeholder="Topics to revise"></textarea>
+                        </div>
+                        <div class="placement-field full"><button class="placement-primary" type="submit">Schedule
+                                interview</button>
+                            <p class="placement-message" id="interviewMessage" role="status"></p>
+                        </div>
+                    </form>
+                    <div id="interviewList" class="placement-list">
+                        <p class="placement-empty">No interviews scheduled yet.</p>
+                    </div>
+                </section>
+            </div>
+        </div>
+
+        <!-- AI PLACEMENT ELIGIBILITY CHECKER -->
+        <section class="placement-panel eligibility-panel">
+            <div class="placement-item-top">
+                <div>
+                    <h2>AI Placement Eligibility Checker</h2>
+                    <p>
+                        Check how well your academic profile matches
+                        the saved placement opportunities.
+                    </p>
+                </div>
+
+                <button class="placement-primary" type="button" id="checkEligibilityBtn">
+                    Check Eligibility
+                </button>
+            </div>
+
+            <p class="placement-message" id="eligibilityMessage" role="status">
+                Click the button to analyse your placement eligibility.
+            </p>
+
+            <div id="eligibilityResults" class="placement-list">
+                <p class="placement-empty">
+                    Your eligibility results will appear here.
+                </p>
+            </div>
+        </section>
+
+
+        <section class="placement-panel" style="margin:0 0 22px">
+            <div class="placement-item-top">
+                <div>
+                    <h2>AI-detected opportunities</h2>
+                    <p>Review emails analysed by Hyper AI. Edit any details before approving.</p>
+                </div>
+                <button class="placement-primary" id="syncPlacementEmails" type="button">Sync placement emails</button>
+            </div>
+            <div class="ai-review-toolbar">
+                <p class="placement-message" id="aiReviewMessage" role="status">Loading pending opportunities...</p>
+            </div>
+            <div id="pendingOpportunityList" class="placement-list">
+                <p class="placement-empty">Loading pending opportunities...</p>
+            </div>
+        </section>
+
+        <section class="placement-panel" style="margin-top:0">
+            <h2>Your company opportunities</h2>
+            <div id="opportunityList" class="placement-list">
+                <p class="placement-empty">Loading opportunities...</p>
+            </div>
+            <p class="placement-message" id="listMessage" role="status"></p>
+        </section>
+    </main>
+
+    <script>
+        const statuses = ["Interested", "Preparing", "Applied", "Online Assessment", "Technical Interview", "HR Interview", "Selected", "Rejected"];
+        const opportunityList = document.getElementById("opportunityList");
+        const interviewList = document.getElementById("interviewList");
+        let opportunities = [];
+        // STUDENT ACADEMIC PROFILE
+
+        const studentProfileForm = document.getElementById("studentProfileForm");
+        const profileMessage = document.getElementById("profileMessage");
+
+        async function loadStudentProfile() {
+            try {
+                const profile = await api("/api/student/profile");
+
+                if (!profile) return;
+
+                document.getElementById("profileDegree").value = profile.degree;
+                document.getElementById("profileBranch").value = profile.branch;
+                document.getElementById("profileYear").value = profile.graduation_year;
+                document.getElementById("profileCgpa").value = profile.cgpa;
+                document.getElementById("profileBacklogs").value = profile.active_backlogs;
+                document.getElementById("profileSkills").value = profile.skills || "";
+
+                profileMessage.textContent = "Your saved academic profile is loaded.";
+
+            } catch (error) {
+                profileMessage.textContent = error.message;
+            }
+        }
+
+        studentProfileForm.addEventListener("submit", async event => {
+            event.preventDefault();
+
+            const payload = {
+                degree: document.getElementById("profileDegree").value.trim(),
+                branch: document.getElementById("profileBranch").value.trim(),
+                graduation_year: document.getElementById("profileYear").value,
+                cgpa: document.getElementById("profileCgpa").value,
+                active_backlogs: document.getElementById("profileBacklogs").value,
+                skills: document.getElementById("profileSkills").value.trim()
+            };
+
+            try {
+                const result = await api("/api/student/profile", {
+                    method: "POST",
+                    body: JSON.stringify(payload)
+                });
+
+                profileMessage.textContent = result.message || "Profile saved successfully.";
+
+            } catch (error) {
+                profileMessage.textContent = error.message;
+            }
+        });
+        async function api(url, options = {}) {
+            const response = await fetch(url, {
+                headers: { "Content-Type": "application/json", ...(options.headers || {}) },
+                ...options
+            });
+            const data = await response.json().catch(() => ({}));
+            if (!response.ok) throw new Error(data.error || "Request failed. Please try again.");
+            return data;
+        }
+
+
+        // AI PLACEMENT ELIGIBILITY CHECKER
+
+        const eligibilityResults = document.getElementById("eligibilityResults");
+        const eligibilityMessage = document.getElementById("eligibilityMessage");
+        const checkEligibilityBtn = document.getElementById("checkEligibilityBtn");
+
+        async function loadEligibilityResults() {
+            checkEligibilityBtn.disabled = true;
+            checkEligibilityBtn.textContent = "Checking...";
+
+            eligibilityMessage.textContent = "Analysing your academic profile...";
+
+            try {
+                const data = await api("/api/placement/eligibility");
+                const results = data.results || [];
+
+                if (results.length === 0) {
+                    eligibilityResults.innerHTML = `
+                <p class="placement-empty">
+                    No placement opportunities found. Add opportunities first.
+                </p>
+            `;
+
+                    eligibilityMessage.textContent = "No opportunities available to check.";
+                    return;
+                }
+
+                eligibilityResults.innerHTML = results.map(item => {
+                    const statusClass =
+                        item.status === "Eligible" ? "eligible" :
+                            item.status === "Not Eligible" ? "not-eligible" :
+                                "needs-info";
+
+                    const checksHTML = (item.checks || []).map(check => `
+                <div class="eligibility-check">
+                    <strong>${check.passed ? "✓" : "✗"}</strong>
+                    ${escapeHTML(check.requirement)}
+                    <br>
+                    <small>
+                        Your value: ${escapeHTML(check.your_value ?? "Not available")}
+                    </small>
+                </div>
+            `).join("");
+
+                    const reasonsHTML = (item.reasons || []).length
+                        ? `
+                    <div class="eligibility-reasons">
+                        <strong>Why?</strong>
+                        <ul>
+                            ${item.reasons.map(reason =>
+                            `<li>${escapeHTML(reason)}</li>`
+                        ).join("")}
+                        </ul>
+                    </div>
+                `
+                        : "";
+
+                    return `
+                <article class="eligibility-card">
+                    <div class="placement-item-top">
+                        <div>
+                            <h3>${escapeHTML(item.company)}</h3>
+                            <p>${escapeHTML(item.role)}</p>
+                        </div>
+
+                        <span class="eligibility-status ${statusClass}">
+                            ${escapeHTML(item.status)}
+                        </span>
+                    </div>
+
+                    <p>
+                        <strong>Eligibility criteria:</strong>
+                        ${escapeHTML(item.criteria || "Not specified")}
+                    </p>
+
+                    ${item.required_skills ? `
+                        <p>
+                            <strong>Required skills:</strong>
+                            ${escapeHTML(item.required_skills)}
+                        </p>
+                    ` : ""}
+
+                    <div>
+                        <strong>Eligibility checks</strong>
+                        ${checksHTML || "<p>No checks available.</p>"}
+                    </div>
+
+                    ${reasonsHTML}
+                </article>
+            `;
+                }).join("");
+
+                eligibilityMessage.textContent =
+                    `Eligibility analysis completed for ${results.length} opportunities.`;
+
+            } catch (error) {
+                eligibilityMessage.textContent =
+                    "Unable to check eligibility. Please try again.";
+
+                eligibilityResults.innerHTML = `
+            <p class="placement-empty">
+                ${escapeHTML(error.message || "Something went wrong.")}
+            </p>
+        `;
+            } finally {
+                checkEligibilityBtn.disabled = false;
+                checkEligibilityBtn.textContent = "Check Eligibility";
+            }
+        }
+
+        checkEligibilityBtn.addEventListener("click", loadEligibilityResults);
+
+        function escapeHTML(value) {
+            return String(value ?? "").replace(/[&<>"']/g, char => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[char]));
+        }
+
+
+        const pendingOpportunityList = document.getElementById("pendingOpportunityList");
+        const aiReviewMessage = document.getElementById("aiReviewMessage");
+
+        async function loadPendingOpportunities() {
+            try {
+                const items = await api("/api/placement/pending");
+                pendingOpportunityList.innerHTML = items.length ? items.map(item => `
+                    <article class="ai-review-card" data-pending-card="${item.id}">
+                        <div class="placement-item-top">
+                            <div>
+                                <h3>${escapeHTML(item.subject || "Placement email")}</h3>
+                                <p class="ai-review-meta">${escapeHTML(item.sender || "Sender not available")}</p>
+                            </div>
+                            <span class="placement-tag">Pending review</span>
+                        </div>
+                        <p class="ai-review-meta">AI confidence: <span class="ai-review-confidence">${Math.round(Number(item.confidence || 0) * 100)}%</span></p>
+                        <div class="ai-review-fields">
+                            <div class="ai-review-field"><label>Company *</label><input data-field="company" value="${escapeHTML(item.company)}" required></div>
+                            <div class="ai-review-field"><label>Job role *</label><input data-field="role" value="${escapeHTML(item.role)}" required></div>
+                            <div class="ai-review-field"><label>Package</label><input data-field="package" value="${escapeHTML(item.package)}"></div>
+                            <div class="ai-review-field"><label>Location</label><input data-field="location" value="${escapeHTML(item.location)}"></div>
+                            <div class="ai-review-field full"><label>Required skills</label><textarea data-field="skills">${escapeHTML(item.skills)}</textarea></div>
+                            <div class="ai-review-field full"><label>Eligibility</label><textarea data-field="eligibility">${escapeHTML(item.eligibility)}</textarea></div>
+                            <div class="ai-review-field"><label>Application deadline</label><input data-field="deadline" value="${escapeHTML(item.deadline)}" placeholder="e.g. 15 December 2026"></div>
+                            <div class="ai-review-field"><label>Application link</label><input data-field="application_link" value="${escapeHTML(item.application_link)}" placeholder="https://..."></div>
+                        </div>
+                        <div class="ai-review-actions">
+                            <button class="placement-primary" type="button" data-pending-approve="${item.id}">Approve and add</button>
+                            <button class="placement-small-btn" type="button" data-pending-reject="${item.id}">Reject</button>
+                        </div>
+                    </article>
+                `).join("") : `<p class="placement-empty">No pending opportunities. Use “Sync placement emails” to check Gmail.</p>`;
+                if (items.length) aiReviewMessage.textContent = `${items.length} opportunity awaiting review.`;
+                else aiReviewMessage.textContent = "No pending opportunities.";
+            } catch (error) {
+                pendingOpportunityList.innerHTML = `<p class="placement-empty">${escapeHTML(error.message)}</p>`;
+                aiReviewMessage.textContent = "Could not load pending opportunities.";
+            }
+        }
+
+        document.getElementById("syncPlacementEmails").addEventListener("click", async event => {
+            const button = event.currentTarget;
+            button.disabled = true;
+            button.textContent = "Syncing...";
+            aiReviewMessage.textContent = "Checking Gmail and extracting IT placement details...";
+            try {
+                const result = await api("/api/gmail/extract", { method: "POST" });
+                aiReviewMessage.textContent = result.message || `Extraction complete. ${result.added_to_review || 0} new email(s) added for review.`;
+                await loadPendingOpportunities();
+            } catch (error) {
+                aiReviewMessage.textContent = error.message;
+            } finally {
+                button.disabled = false;
+                button.textContent = "Sync placement emails";
+            }
+        });
+
+        pendingOpportunityList.addEventListener("click", async event => {
+            const approveButton = event.target.closest("[data-pending-approve]");
+            const rejectButton = event.target.closest("[data-pending-reject]");
+
+            if (approveButton) {
+                const id = approveButton.dataset.pendingApprove;
+                const card = pendingOpportunityList.querySelector(`[data-pending-card="${id}"]`);
+                const payload = {};
+                card.querySelectorAll("[data-field]").forEach(field => {
+                    payload[field.dataset.field] = field.value.trim();
+                });
+                if (!payload.company || !payload.role) {
+                    aiReviewMessage.textContent = "Company and job role are required.";
+                    return;
+                }
+                approveButton.disabled = true;
+                try {
+                    const result = await api(`/api/placement/pending/${id}/approve`, {
+                        method: "POST",
+                        body: JSON.stringify(payload)
+                    });
+                    aiReviewMessage.textContent = result.message || "Opportunity approved.";
+                    await Promise.all([loadPendingOpportunities(), loadData()]);
+                } catch (error) {
+                    aiReviewMessage.textContent = error.message;
+                    approveButton.disabled = false;
+                }
+            }
+
+            if (rejectButton) {
+                const id = rejectButton.dataset.pendingReject;
+                if (!confirm("Reject this email opportunity? It will not be added to your tracker.")) return;
+                rejectButton.disabled = true;
+                try {
+                    await api(`/api/placement/pending/${id}/reject`, { method: "POST" });
+                    aiReviewMessage.textContent = "Opportunity rejected.";
+                    await loadPendingOpportunities();
+                } catch (error) {
+                    aiReviewMessage.textContent = error.message;
+                    rejectButton.disabled = false;
+                }
+            }
+        });
+
+
+
+
+
+        function renderOpportunities() {
+            const applied = opportunities.filter(x => ["Applied", "Online Assessment", "Technical Interview", "HR Interview", "Selected", "Rejected"].includes(x.status)).length;
+            document.getElementById("totalCount").textContent = opportunities.length;
+            document.getElementById("appliedCount").textContent = applied;
+            document.getElementById("selectedCount").textContent = opportunities.filter(x => x.status === "Selected").length;
+            document.getElementById("opportunityList").innerHTML = opportunities.length ? opportunities.map(item => `
+        <article class="placement-item">
+          <div class="placement-item-top"><div><h3>${escapeHTML(item.company)} · ${escapeHTML(item.role)}</h3><p>${item.package ? "Package: " + escapeHTML(item.package) : "Package not specified"}${item.deadline ? " · Deadline: " + escapeHTML(item.deadline) : ""}</p></div>
+          <span class="placement-tag">${escapeHTML(item.status)}</span></div>
+          ${item.skills ? `<p>Skills: ${escapeHTML(item.skills)}</p>` : ""}
+          ${item.eligibility ? `<p>Eligibility: ${escapeHTML(item.eligibility)}</p>` : ""}
+          ${item.notes ? `<p>Notes: ${escapeHTML(item.notes)}</p>` : ""}
+          <div class="placement-item-actions">
+    <button class="placement-small-btn" data-delete="${item.id}">Delete</button>
+</div>
+        </article>`).join("") : `<p class="placement-empty">No opportunities saved yet. Add your first company using the form above.</p>`;
+
+            const select = document.getElementById("interviewCompany");
+            const current = select.value;
+            select.innerHTML = `<option value="">Select a company</option>` + opportunities.map(x => `<option value="${x.id}">${escapeHTML(x.company)} – ${escapeHTML(x.role)}</option>`).join("");
+            if (opportunities.some(x => String(x.id) === current)) select.value = current;
+        }
+
+        async function loadData() {
+            try {
+                const [items, interviews] = await Promise.all([api("/api/opportunities"), api("/api/interviews")]);
+                opportunities = items;
+                renderOpportunities();
+                renderInterviews(interviews);
+            } catch (error) {
+                opportunityList.innerHTML = `<p class="placement-empty">${escapeHTML(error.message)}</p>`;
+            }
+        }
+
+        function renderInterviews(items) {
+            document.getElementById("interviewCount").textContent = items.length;
+            interviewList.innerHTML = items.length ? items.map(item => `
+        <article class="placement-interview"><strong>${escapeHTML(item.company)} · ${escapeHTML(item.interview_round || "Interview")}</strong>
+        <p>${escapeHTML(item.role)} · ${escapeHTML(item.interview_date)}</p>
+        ${item.preparation_notes ? `<p>${escapeHTML(item.preparation_notes)}</p>` : ""}
+        <div class="placement-item-actions"><button class="placement-small-btn" data-interview-delete="${item.id}">Remove</button></div></article>`).join("") : `<p class="placement-empty">No interviews scheduled yet.</p>`;
+        }
+
+
+
+
+        opportunityList.addEventListener("click", async event => {
+            const deleteButton = event.target.closest("[data-delete]");
+
+            if (deleteButton && confirm("Delete this company opportunity and its interview records?")) {
+                try {
+                    await api(`/api/opportunities/${deleteButton.dataset.delete}`, {
+                        method: "DELETE"
+                    });
+                    await loadData();
+                } catch (error) {
+                    document.getElementById("listMessage").textContent = error.message;
+                }
+            }
+        });
+
+        document.getElementById("interviewForm").addEventListener("submit", async event => {
+            event.preventDefault();
+            const payload = {
+                opportunity_id: Number(document.getElementById("interviewCompany").value),
+                interview_date: document.getElementById("interviewDate").value,
+                interview_round: document.getElementById("interviewRound").value.trim(),
+                preparation_notes: document.getElementById("preparationNotes").value.trim()
+            };
+            try {
+                await api("/api/interviews", { method: "POST", body: JSON.stringify(payload) });
+                event.target.reset();
+                document.getElementById("interviewMessage").textContent = "Interview scheduled.";
+                await loadData();
+            } catch (error) { document.getElementById("interviewMessage").textContent = error.message; }
+        });
+
+        interviewList.addEventListener("click", async event => {
+            const button = event.target.closest("[data-interview-delete]");
+            if (!button || !confirm("Remove this interview?")) return;
+            try { await api(`/api/interviews/${button.dataset.interviewDelete}`, { method: "DELETE" }); await loadData(); }
+            catch (error) { document.getElementById("interviewMessage").textContent = error.message; }
+        });
+
+        loadData();
+        loadPendingOpportunities();
+        loadStudentProfile();
+    </script>
+</body>
+
+</html>

@@ -1,0 +1,70 @@
+
+text,intent
+Hello,greeting
+Hi,greeting
+Hey,greeting
+Hey there,greeting
+Good morning,greeting
+Good evening,greeting
+How are you,greeting
+How are you doing,greeting
+How is everything,greeting
+What's up,greeting
+Nice to meet you,greeting
+How is your day going,greeting
+Bye,goodbye
+Goodbye,goodbye
+See you later,goodbye
+Talk to you later,goodbye
+Have a nice day,goodbye
+See you soon,goodbye
+Take care,goodbye
+Catch you later,goodbye
+I am leaving,goodbye
+Until next time,goodbye
+I have to go,goodbye
+Have a good day,goodbye
+Thanks,thanks
+Thank you,thanks
+Thank you so much,thanks
+Thanks for your help,thanks
+I appreciate it,thanks
+Many thanks,thanks
+That was helpful,thanks
+You helped me a lot,thanks
+Thanks a lot,thanks
+I am grateful,thanks
+Much appreciated,thanks
+That is very kind,thanks
+Can you tell me who you are,name
+What do people call you,name
+May I know who you are,name
+Tell me your name please,name
+I want to know your name,name
+Could you introduce yourself,name
+What is your identity,name
+Who am I talking to,name
+Who are you,name
+What is your name,name
+Tell me about yourself,name
+Are you a chatbot,name
+Introduce yourself,name
+What should I call you,name
+Who created you,name
+Are you an AI,name
+Tell me your identity,name
+What are you,name
+Can you tell me your name,name
+May I know your name,name
+Help me,help
+Can you help me,help
+I need assistance,help
+What can you do,help
+I need some help,help
+Show me your features,help
+How can you assist me,help
+I have a question,help
+Can you assist me,help
+What are your capabilities,help
+Please help me,help
+I need your support,help

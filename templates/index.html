@@ -1,0 +1,1057 @@
+<!DOCTYPE html>
+<html lang="en">
+
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>Hyper AI | Intelligent Workspace</title>
+
+    <!-- Premium Typography -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+
+    <link
+        href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Outfit:wght@400;500;600;700;800&display=swap"
+        rel="stylesheet">
+
+    <!-- Main Stylesheet -->
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+
+
+<body data-active-chat="{{ active_chat }}">
+    <canvas id="particle-canvas"></canvas>
+    <div class="app">
+
+        <!-- SIDEBAR -->
+        <aside class="sidebar" id="sidebar">
+
+            <div class="sidebar-top">
+                <div class="sidebar-brand">
+                    <div class="logo">ℌ</div>
+                    <span>Hyper AI</span>
+                </div>
+
+                <button class="icon-button" id="closeSidebar" aria-label="Close sidebar">
+                    ×
+                </button>
+            </div>
+
+            <button class="new-chat" id="newChat">
+                <span>＋</span>
+                <span>New chat</span>
+            </button>
+
+            <a class="placement-nav-link" href="/placement">
+                <span class="placement-nav-icon">▦</span>
+                <span>Placement Manager</span>
+            </a>
+
+            <div class="history-section">
+                <p class="section-label">YOUR CHATS</p>
+
+                <div class="chat-history" id="chatHistory">
+
+                    {% for chat in chats %}
+
+                    <div class="history-item
+                    {% if chat.id == active_chat %}active{% endif %}" data-chat-id="{{ chat.id }}">
+
+                        <button class="history-open" data-chat-id="{{ chat.id }}">
+                            <span>◷</span>
+                            <span class="history-title">{{ chat.title }}</span>
+                        </button>
+
+                        <button class="delete-chat" data-delete-id="{{ chat.id }}" title="Delete conversation">
+                            ×
+                        </button>
+
+                    </div>
+
+                    {% endfor %}
+
+                </div>
+            </div>
+
+            <!-- SIDEBAR BOTTOM -->
+            <div class="sidebar-bottom">
+
+                <button class="theme-button" id="themeToggle" type="button" title="Hyper AI uses dark mode">
+                    <span id="themeIcon">☾</span>
+                    <span id="themeText">Dark mode</span>
+                </button>
+
+                <div class="profile">
+                    <div class="profile-avatar">ℌ</div>
+
+                    <div>
+                        <strong>An AI Assistant</strong>
+                        <small>AI Project</small>
+                    </div>
+                </div>
+
+            </div>
+
+        </aside>
+
+        <!-- MAIN CONTENT -->
+        <main class="main-content">
+
+            <!-- TOP BAR -->
+            <header class="topbar">
+
+                <div class="topbar-left">
+
+                    <button class="icon-button menu-button" id="menuButton" aria-label="Open sidebar">
+                        ☰
+                    </button>
+
+                    <button class="model-selector">
+                        Chat with Hyper <span></span>
+                    </button>
+
+                </div>
+
+                <div class="topbar-right">
+                    <span class="online-indicator" id="statusIndicator"></span>
+                    <span id="aiStatus">Online</span>
+                </div>
+
+            </header>
+
+            <!-- CHAT AREA -->
+            <section class="chat-area" id="chatArea">
+
+                <!-- WELCOME SCREEN -->
+                <div class="welcome" id="welcome" {% if messages %}hidden{% endif %}>
+
+                    <div class="welcome-logo">ℌ</div>
+
+                    <h1>How can I help you today?</h1>
+
+                    <p>
+                        Ask me anything. Let's learn something new.
+                    </p>
+
+                    <!-- SUGGESTIONS -->
+                    <div class="suggestions">
+
+                        <button class="suggestion" data-prompt="Explain Python programming for beginners">
+                            <span>⌘</span>
+                            <div>
+                                <strong>Learn programming</strong>
+                                <small>Understand coding concepts</small>
+                            </div>
+                        </button>
+
+                        <button class="suggestion" data-prompt="Explain artificial intelligence in simple words">
+                            <span>✧</span>
+                            <div>
+                                <strong>Explore AI</strong>
+                                <small>Learn about artificial intelligence</small>
+                            </div>
+                        </button>
+
+                        <button class="suggestion" data-prompt="Give me a beginner friendly project idea">
+                            <span>⌘</span>
+                            <div>
+                                <strong>Build a project</strong>
+                                <small>Discover new project ideas</small>
+                            </div>
+                        </button>
+
+                        <button class="suggestion" data-prompt="Give me five Java programming practice questions">
+                            <span>✎</span>
+                            <div>
+                                <strong>Practice coding</strong>
+                                <small>Improve your programming skills</small>
+                            </div>
+                        </button>
+
+                    </div>
+                </div>
+
+                <!-- MESSAGES -->
+                <div class="messages" id="messages">
+
+                    {% for message in messages %}
+
+                    <div class="message-row
+                    {% if message.role == 'user' %}
+                    user-row
+                    {% else %}
+                    bot-row
+                    {% endif %}">
+
+                        {% if message.role != 'user' %}
+                        <div class="assistant-avatar">ℌ</div>
+                        {% endif %}
+
+                        <div class="message-content">
+
+                            {% if message.role != 'user' %}
+                            <div class="message-name">Hyper</div>
+                            {% endif %}
+
+                            <div class="message-text">{{ message.content }}</div>
+
+                            {% if message.role != 'user' %}
+
+                            <div class="message-actions">
+
+                                <button class="message-action copy-button" title="Copy response"
+                                    aria-label="Copy response">
+                                    <span class="action-icon">▢</span>
+                                    <span class="action-label">Copy</span>
+                                </button>
+
+                                <button class="message-action regenerate-button" title="Regenerate response"
+                                    aria-label="Regenerate response">
+                                    <span class="action-icon">↻</span>
+                                    <span class="action-label">Regenerate</span>
+                                </button>
+
+                            </div>
+
+                            {% endif %}
+
+                        </div>
+
+                    </div>
+
+                    {% endfor %}
+
+                </div>
+
+                <!-- THINKING INDICATOR -->
+                <div class="typing-row" id="typingIndicator" hidden>
+
+                    <div class="assistant-avatar">ℌ</div>
+
+                    <div class="typing-content">
+
+                        <div class="message-name">Hyper is thinking</div>
+
+                        <div class="typing-container">
+                            <span></span>
+                            <span></span>
+                            <span></span>
+                        </div>
+
+                    </div>
+
+                </div>
+
+            </section>
+
+            <!-- INPUT SECTION -->
+            <footer class="input-section">
+
+                <form class="composer" id="chatForm">
+
+                    <textarea id="messageInput" placeholder="Message My AI..." rows="1" required></textarea>
+
+                    <button class="send-button" id="sendButton" type="submit" aria-label="Send message">
+                        ↑
+                    </button>
+
+                </form>
+
+                <p class="input-caption">
+                    Hyper can make mistakes. Check important information.
+                </p>
+
+            </footer>
+
+        </main>
+
+    </div>
+
+    <!-- JAVASCRIPT -->
+    <script>
+
+        // ---------------------------------
+        // APP STATE
+        // ---------------------------------
+
+        let activeChatId = document.body.dataset.activeChat;
+        let isSending = false;
+
+
+        // ---------------------------------
+        // ELEMENTS
+        // ---------------------------------
+
+        const messages = document.getElementById("messages");
+        const chatArea = document.getElementById("chatArea");
+        const welcome = document.getElementById("welcome");
+        const messageInput = document.getElementById("messageInput");
+        const chatForm = document.getElementById("chatForm");
+        const sendButton = document.getElementById("sendButton");
+        const typingIndicator = document.getElementById("typingIndicator");
+        const chatHistory = document.getElementById("chatHistory");
+        const aiStatus = document.getElementById("aiStatus");
+        const statusIndicator = document.getElementById("statusIndicator");
+
+
+        // ---------------------------------
+        // SCROLL TO BOTTOM
+        // ---------------------------------
+
+        function scrollToBottom() {
+            chatArea.scrollTop = chatArea.scrollHeight;
+        }
+
+        scrollToBottom();
+
+
+        // ---------------------------------
+        // TYPEWRITER ANIMATION
+        // ---------------------------------
+
+        function typeMessage(element, text, speed = 15) {
+
+            // Array.from handles Unicode characters correctly.
+            const characters = Array.from(String(text));
+
+            element.textContent = "";
+
+            let index = 0;
+
+            return new Promise((resolve) => {
+
+                function typeNextCharacter() {
+
+                    if (index < characters.length) {
+
+                        element.textContent += characters[index];
+
+                        index++;
+
+                        scrollToBottom();
+
+                        setTimeout(typeNextCharacter, speed);
+
+                    } else {
+
+                        resolve();
+
+                    }
+
+                }
+
+                typeNextCharacter();
+
+            });
+
+        }
+
+
+        // ---------------------------------
+        // ADD MESSAGE
+        // ---------------------------------
+
+        function addMessage(text, sender) {
+
+            welcome.hidden = true;
+
+            const row = document.createElement("div");
+
+            row.className =
+                sender === "user"
+                    ? "message-row user-row"
+                    : "message-row bot-row";
+
+            if (sender !== "user") {
+
+                const avatar = document.createElement("div");
+                avatar.className = "assistant-avatar";
+                avatar.textContent = "AI";
+
+                row.appendChild(avatar);
+
+            }
+
+            const content = document.createElement("div");
+            content.className = "message-content";
+
+            if (sender !== "user") {
+
+                const name = document.createElement("div");
+                name.className = "message-name";
+                name.textContent = "Hyper";
+
+                content.appendChild(name);
+
+            }
+
+            const messageText = document.createElement("div");
+            messageText.className = "message-text";
+
+            content.appendChild(messageText);
+
+            // Add Copy and Regenerate controls.
+            if (sender !== "user") {
+
+                const actions = document.createElement("div");
+                actions.className = "message-actions";
+
+                actions.innerHTML = `
+                    <button class="message-action copy-button"
+                            title="Copy response"
+                            aria-label="Copy response">
+                        <span class="action-icon">▢</span>
+                        <span class="action-label">Copy</span>
+                    </button>
+
+                    <button class="message-action regenerate-button"
+                            title="Regenerate response"
+                            aria-label="Regenerate response">
+                        <span class="action-icon">↻</span>
+                        <span class="action-label">Regenerate</span>
+                    </button>
+                `;
+
+                content.appendChild(actions);
+
+            }
+
+            row.appendChild(content);
+            messages.appendChild(row);
+
+            // Start animation for AI responses.
+            if (sender !== "user") {
+                row.typingPromise = typeMessage(messageText, text, 15);
+            } else {
+                messageText.textContent = text;
+                row.typingPromise = Promise.resolve();
+            }
+
+            scrollToBottom();
+
+            return row;
+
+        }
+
+
+        // ---------------------------------
+        // COPY AI RESPONSE
+        // ---------------------------------
+
+        messages.addEventListener("click", async function (event) {
+
+            const button = event.target.closest(".copy-button");
+
+            if (!button) return;
+
+            const row = button.closest(".bot-row");
+
+            const text = row.querySelector(".message-text").innerText;
+
+            try {
+
+                await navigator.clipboard.writeText(text);
+
+                const label = button.querySelector(".action-label");
+
+                label.textContent = "Copied!";
+
+                button.classList.add("copied");
+
+                setTimeout(() => {
+                    label.textContent = "Copy";
+                    button.classList.remove("copied");
+                }, 1800);
+
+            } catch (error) {
+
+                console.error("Copy failed:", error);
+                alert("Unable to copy response.");
+
+            }
+
+        });
+
+
+        // ---------------------------------
+        // REGENERATE AI RESPONSE
+        // ---------------------------------
+
+        messages.addEventListener("click", async function (event) {
+
+            const button = event.target.closest(".regenerate-button");
+
+            if (!button || isSending) return;
+
+            const row = button.closest(".bot-row");
+
+            const previousRow = row.previousElementSibling;
+
+            if (!previousRow || !previousRow.classList.contains("user-row")) {
+                return;
+            }
+
+            const messageElement = row.querySelector(".message-text");
+            const originalText = messageElement.innerText;
+
+            isSending = true;
+
+            messageInput.disabled = true;
+            sendButton.disabled = true;
+            button.disabled = true;
+
+            typingIndicator.hidden = false;
+
+            setStatus("Thinking...");
+
+            scrollToBottom();
+
+            try {
+
+                const response = await fetch("/regenerate", {
+
+                    method: "POST",
+
+                    headers: {
+                        "Content-Type": "application/json"
+                    },
+
+                    body: JSON.stringify({
+                        chat_id: activeChatId
+                    })
+
+                });
+
+                const data = await response.json();
+
+                if (!response.ok) {
+                    throw new Error(
+                        data.error || "Unable to regenerate response."
+                    );
+                }
+
+                // Hide thinking indicator before typing begins.
+                typingIndicator.hidden = true;
+
+                setStatus("Online");
+
+                // Animate the regenerated answer.
+                await typeMessage(messageElement, data.reply, 15);
+
+                // Reset Copy button state.
+                const copyButton = row.querySelector(".copy-button");
+
+                copyButton.querySelector(".action-label").textContent = "Copy";
+                copyButton.classList.remove("copied");
+
+            } catch (error) {
+
+                console.error("Regeneration error:", error);
+
+                messageElement.textContent = originalText;
+
+                setStatus("Error");
+
+                alert(error.message);
+
+            } finally {
+
+                typingIndicator.hidden = true;
+
+                isSending = false;
+
+                messageInput.disabled = false;
+                sendButton.disabled = false;
+                button.disabled = false;
+
+                messageInput.focus();
+
+                scrollToBottom();
+
+            }
+
+        });
+
+
+        // ---------------------------------
+        // STATUS
+        // ---------------------------------
+
+        function setStatus(status) {
+
+            aiStatus.textContent = status;
+
+            statusIndicator.classList.toggle(
+                "status-error",
+                status === "Error"
+            );
+
+            statusIndicator.classList.toggle(
+                "status-thinking",
+                status === "Thinking..."
+            );
+
+        }
+
+
+        // ---------------------------------
+        // UPDATE SIDEBAR CHAT TITLE
+        // ---------------------------------
+
+        async function refreshPageHistory(title) {
+
+            // Do not reload the page here.
+            // Reloading would interrupt the typing animation.
+
+            const chatItems = Array.from(
+                chatHistory.querySelectorAll(".history-item")
+            );
+
+            let historyItem = chatItems.find(
+                item => item.dataset.chatId === activeChatId
+            );
+
+            if (historyItem) {
+
+                const titleElement = historyItem.querySelector(".history-title");
+
+                if (titleElement) {
+                    titleElement.textContent = title.slice(0, 35);
+                }
+
+                historyItem.classList.add("active");
+
+                chatItems.forEach(item => {
+                    if (item !== historyItem) {
+                        item.classList.remove("active");
+                    }
+                });
+
+                chatHistory.prepend(historyItem);
+
+            }
+
+        }
+
+
+        // ---------------------------------
+        // SEND MESSAGE
+        // ---------------------------------
+
+        async function sendMessage(text) {
+
+            if (isSending || !text.trim()) return;
+
+            if (!activeChatId) {
+                setStatus("Error");
+                return;
+            }
+
+            isSending = true;
+
+            messageInput.disabled = true;
+            sendButton.disabled = true;
+
+            addMessage(text, "user");
+
+            messageInput.value = "";
+            messageInput.style.height = "auto";
+
+            welcome.hidden = true;
+            typingIndicator.hidden = false;
+
+            setStatus("Thinking...");
+
+            scrollToBottom();
+
+            try {
+
+                const response = await fetch("/chat", {
+
+                    method: "POST",
+
+                    headers: {
+                        "Content-Type": "application/json"
+                    },
+
+                    body: JSON.stringify({
+                        message: text,
+                        chat_id: activeChatId
+                    })
+
+                });
+
+                const data = await response.json();
+
+                if (!response.ok) {
+                    throw new Error(
+                        data.error || "Unable to contact AI server."
+                    );
+                }
+
+                // Hide thinking indicator before the answer starts typing.
+                typingIndicator.hidden = true;
+
+                setStatus("Online");
+
+                // Create the AI message and start its animation.
+                const botRow = addMessage(data.reply, "assistant");
+
+                // Wait until the complete response has been typed.
+                await botRow.typingPromise;
+
+                // Update sidebar without refreshing the page.
+                await refreshPageHistory(text);
+
+            } catch (error) {
+
+                console.error("Chat error:", error);
+
+                typingIndicator.hidden = true;
+
+                const errorRow = addMessage(
+                    "Sorry, I couldn't generate a response. " +
+                    error.message,
+                    "assistant"
+                );
+
+                await errorRow.typingPromise;
+
+                setStatus("Error");
+
+            } finally {
+
+                typingIndicator.hidden = true;
+
+                isSending = false;
+
+                messageInput.disabled = false;
+                sendButton.disabled = false;
+
+                messageInput.focus();
+
+                scrollToBottom();
+
+            }
+
+        }
+
+
+        // ---------------------------------
+        // FORM SUBMISSION
+        // ---------------------------------
+
+        chatForm.addEventListener("submit", function (event) {
+
+            event.preventDefault();
+
+            const text = messageInput.value.trim();
+
+            sendMessage(text);
+
+        });
+
+
+        // ---------------------------------
+        // ENTER TO SEND / SHIFT + ENTER
+        // ---------------------------------
+
+        messageInput.addEventListener("keydown", function (event) {
+
+            if (event.key === "Enter" && !event.shiftKey) {
+
+                event.preventDefault();
+
+                chatForm.requestSubmit();
+
+            }
+
+        });
+
+
+        // ---------------------------------
+        // AUTO RESIZE TEXTAREA
+        // ---------------------------------
+
+        messageInput.addEventListener("input", function () {
+
+            this.style.height = "auto";
+
+            this.style.height =
+                Math.min(this.scrollHeight, 150) + "px";
+
+        });
+
+
+        // ---------------------------------
+        // NEW CHAT
+        // ---------------------------------
+
+        document.getElementById("newChat")
+            .addEventListener("click", async function () {
+
+                try {
+
+                    const response = await fetch("/new_chat", {
+                        method: "POST"
+                    });
+
+                    const data = await response.json();
+
+                    if (!response.ok) {
+                        throw new Error("Unable to create chat.");
+                    }
+
+                    window.location.href =
+                        "/?chat_id=" + encodeURIComponent(data.chat_id);
+
+                } catch (error) {
+
+                    alert(error.message);
+
+                }
+
+            });
+
+
+        // ---------------------------------
+        // OPEN PREVIOUS CHAT
+        // ---------------------------------
+
+        chatHistory.addEventListener("click", function (event) {
+
+            const button = event.target.closest(".history-open");
+
+            if (!button) return;
+
+            const chatId = button.dataset.chatId;
+
+            window.location.href =
+                "/?chat_id=" + encodeURIComponent(chatId);
+
+        });
+
+
+        // ---------------------------------
+        // DELETE CHAT
+        // ---------------------------------
+
+        chatHistory.addEventListener("click", async function (event) {
+
+            const button = event.target.closest(".delete-chat");
+
+            if (!button) return;
+
+            event.stopPropagation();
+
+            const chatId = button.dataset.deleteId;
+
+            if (!confirm("Delete this conversation?")) return;
+
+            try {
+
+                const response = await fetch(
+                    "/delete_chat/" + encodeURIComponent(chatId),
+                    {
+                        method: "POST"
+                    }
+                );
+
+                if (!response.ok) {
+                    throw new Error("Could not delete conversation.");
+                }
+
+                window.location.href = "/";
+
+            } catch (error) {
+
+                alert(error.message);
+
+            }
+
+        });
+
+
+        // ---------------------------------
+        // SUGGESTION BUTTONS
+        // ---------------------------------
+
+        document.querySelectorAll(".suggestion")
+            .forEach(button => {
+
+                button.addEventListener("click", function () {
+
+                    const prompt = this.dataset.prompt;
+
+                    sendMessage(prompt);
+
+                });
+
+            });
+
+
+        // ---------------------------------
+        // THEME SWITCHER
+        // ---------------------------------
+        // ---------------------------------
+        // THEME SWITCHER - FIXED DARK THEME
+        // ---------------------------------
+
+        const themeToggle = document.getElementById("themeToggle");
+        const themeIcon = document.getElementById("themeIcon");
+        const themeText = document.getElementById("themeText");
+
+        function applyTheme() {
+            document.documentElement.setAttribute("data-theme", "dark");
+
+            themeIcon.textContent = "☀";
+            themeText.textContent = "Dark mode";
+        }
+
+        applyTheme();
+        // Keep the theme fixed to Blue Noir.
+        themeToggle.addEventListener("click", function () {
+            applyTheme();
+        });
+        // ---------------------------------
+        // MOBILE SIDEBAR
+        // ---------------------------------
+
+        const sidebar = document.getElementById("sidebar");
+
+        document.getElementById("menuButton")
+            .addEventListener("click", function () {
+
+                sidebar.classList.add("sidebar-open");
+
+            });
+
+        document.getElementById("closeSidebar")
+            .addEventListener("click", function () {
+
+                sidebar.classList.remove("sidebar-open");
+
+            });
+
+    </script>
+    <script>
+        const canvas = document.getElementById("particle-canvas");
+        const ctx = canvas.getContext("2d");
+
+        let particles = [];
+        let animationId;
+
+        const particleCount = 65;
+        const connectionDistance = 130;
+
+        function resizeCanvas() {
+            const dpr = Math.min(window.devicePixelRatio || 1, 2);
+
+            canvas.width = window.innerWidth * dpr;
+            canvas.height = window.innerHeight * dpr;
+
+            canvas.style.width = window.innerWidth + "px";
+            canvas.style.height = window.innerHeight + "px";
+
+            ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+        }
+
+        class Particle {
+            constructor() {
+                this.x = Math.random() * window.innerWidth;
+                this.y = Math.random() * window.innerHeight;
+
+                this.vx = (Math.random() - 0.5) * 0.45;
+                this.vy = (Math.random() - 0.5) * 0.45;
+
+                this.radius = Math.random() * 1.8 + 0.5;
+            }
+
+            move() {
+                this.x += this.vx;
+                this.y += this.vy;
+
+                if (this.x < 0 || this.x > window.innerWidth) {
+                    this.vx *= -1;
+                }
+
+                if (this.y < 0 || this.y > window.innerHeight) {
+                    this.vy *= -1;
+                }
+            }
+
+            draw() {
+                ctx.beginPath();
+
+                ctx.arc(this.x, this.y, this.radius, 0, Math.PI * 2);
+
+                ctx.fillStyle = "#60a5fa";
+                ctx.shadowBlur = 12;
+                ctx.shadowColor = "#3b82f6";
+
+                ctx.fill();
+
+                ctx.shadowBlur = 0;
+            }
+        }
+
+        function createParticles() {
+            particles = [];
+
+            for (let i = 0; i < particleCount; i++) {
+                particles.push(new Particle());
+            }
+        }
+
+        function connectParticles() {
+            for (let i = 0; i < particles.length; i++) {
+                for (let j = i + 1; j < particles.length; j++) {
+                    const dx = particles[i].x - particles[j].x;
+                    const dy = particles[i].y - particles[j].y;
+
+                    const distance = Math.sqrt(dx * dx + dy * dy);
+
+                    if (distance < connectionDistance) {
+                        const opacity = 1 - distance / connectionDistance;
+
+                        ctx.beginPath();
+                        ctx.moveTo(particles[i].x, particles[i].y);
+                        ctx.lineTo(particles[j].x, particles[j].y);
+
+                        ctx.strokeStyle =
+                            `rgba(59, 130, 246, ${opacity * 0.22})`;
+
+                        ctx.lineWidth = 0.7;
+                        ctx.stroke();
+                    }
+                }
+            }
+        }
+
+        function animateParticles() {
+            ctx.clearRect(0, 0, window.innerWidth, window.innerHeight);
+
+            particles.forEach(particle => {
+                particle.move();
+                particle.draw();
+            });
+
+            connectParticles();
+
+            animationId = requestAnimationFrame(animateParticles);
+        }
+
+        resizeCanvas();
+        createParticles();
+        animateParticles();
+
+        window.addEventListener("resize", () => {
+            resizeCanvas();
+            createParticles();
+        });
+    </script>
+</body>
+
+</html>
